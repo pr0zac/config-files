@@ -1,59 +1,72 @@
+FPATH="$(/opt/homebrew/bin/brew --prefix)/share/zsh/functions:${FPATH}"
 FPATH="$(/opt/homebrew/bin/brew --prefix)/share/zsh/site-functions:${FPATH}"
 
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block; everything else may go below.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
-fi
+# if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+#   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+# fi
 
 export ZSH="$HOME/.oh-my-zsh"
-export FZF_BASE="$HOME/.fzf"
-
 ZSH_THEME="powerlevel10k/powerlevel10k"
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
+export FZF_BASE="$HOME/.fzf"
+
+# Uncomment the following line to enable command auto-correction.
+ENABLE_CORRECTION="true"
+
+# Uncomment the following line to display red dots whilst waiting for completion.
+COMPLETION_WAITING_DOTS="true"
+
+# Make autoenv not break cd
+export AUTOENV_PRESERVE_CD=1
+
+# zsh-completions requirement
+FPATH+=${ZSH_CUSTOM:-${ZSH:-~/.oh-my-zsh}/custom}/plugins/zsh-completions/src
+FPATH+=${ZDOTDIR:-~}/.zsh_functions
+
 autoload -Uz compinit
 compinit
+
 plugins=(
     aliases
     autoenv
     aws
     brew
     docker
-    dotenv
+    # dotenv
+    emoji
+    extract
+    fzf
     git
     git-auto-fetch
-    github
     gh
-    emoji
-    fzf
     iterm2
     jsontools
     kubectl
     macos
     man
+    nmap
     node
     npm
     nvm
     pip
     pyenv
     python
-    ripgrep
     sudo
     terraform
     tmux
     universalarchive
     vi-mode
-    zsh-autosuggestions
-    zsh-interactive-cd
-    zsh-navigation-tools
     zsh-syntax-highlighting
+#    zsh-autocomplete
+    zsh-autosuggestions
+    # zsh-interactive-cd
+    # zsh-navigation-tools
+    # zsh-syntax-highlighting
 )
-
-# zsh-completions requirement
-fpath+=${ZSH_CUSTOM:-${ZSH:-~/.oh-my-zsh}/custom}/plugins/zsh-completions/src
-fpath+=${ZDOTDIR:-~}/.zsh_functions
 
 source $ZSH/oh-my-zsh.sh
 bindkey -v
@@ -68,17 +81,6 @@ unbak() {
 
 dbash() {
   docker exec -ti --env COLUMNS=`tput cols` --env LINES=`tput lines` $1 bash
-}
-
-rdev-status() {
-  service_count=$((`rdev list | wc -l`-4))
-  rdev host list
-  rdev list
-  for service in `rdev list | tail -n $(($service_count+1)) | head -n $service_count | awk '{ print $2 }'`; do
-    echo -n "$service: "
-    rdev services status -c $service | sed 's// | /g' | tr -d '\n'
-    echo ""
-  done
 }
 
 function prepend-sudo {
@@ -100,6 +102,8 @@ SAVEHIST=1000000
 export ZSH_TMUX_AUTOCONNECT=false
 export GOPATH="$HOME/gocode"
 export PATH="$HOME/.fzf/bin:/opt/homebrew/bin:$HOME/bin:$GOPATH/bin:$ANDROID_HOME/tools:/usr/local/sbin:/usr/local/bin/:$HOME/.gem/ruby/2.6.0/bin:/opt/metasploit-framework/bin/:/opt/homebrew/opt/curl/bin:$PATH"
+export PATH="/opt/homebrew/opt/bison/bin:$PATH"
+[[ -d $HOME/.local/bin ]] && export PATH="$HOME/.local/bin:$PATH"
 export FPATH="$HOME/.zsh:$FPATH"
 export EDITOR=vim
 export VISUAL=vim
@@ -111,6 +115,7 @@ alias vim='nvim'
 alias k='kubectl'
 alias less='bat -f --pager=/usr/bin/less'
 alias cat='bat -f'
+alias catp='bat -pp --color=never'
 alias oldtail='/usr/bin/tail'
 alias tail='grc /usr/bin/tail'
 
@@ -123,7 +128,7 @@ export NVM_DIR="$HOME/.nvm"
 export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/shims ]] && export PATH="$PYENV_ROOT/shims:$PATH"
 [ -s "$PYENV_ROOT/completions/pyenv.zsh" ] && \. "$PYENV_ROOT/completions/pyenv.zsh"  # This loads pyenv zsh_completion
-eval "$(pyenv init --path)"
+eval "$(pyenv init - zsh)"
 
 # Setup fzf
 export FZF_DEFAULT_COMMAND='rg --files --no-ignore --hidden --follow --glob "!.git/*"'
@@ -133,4 +138,11 @@ source "$HOME/.fzf/shell/completion.zsh"
 source "$HOME/.fzf/shell/key-bindings.zsh"
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
-[[ -d $HOME/.local/bin ]] && export PATH="$HOME/.local/bin:$PATH"
+
+unsetopt menu_complete
+unsetopt flow_control
+
+# Added by LM Studio CLI (lms)
+export PATH="$PATH:/Users/zac/.lmstudio/bin"
+# End of LM Studio CLI section
+
